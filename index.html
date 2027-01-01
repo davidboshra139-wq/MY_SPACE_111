@@ -1,0 +1,912 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY SPACE</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    padding:8px 16px 22px;
+    background:
+    linear-gradient(rgba(8,8,18,0.18),rgba(8,8,18,0.28)),
+    url("IMG_20261230_133912.jpg") center center / cover fixed no-repeat;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+}
+
+h1{color:#c084fc;font-size:36px;margin:5px 0 2px}
+h2{color:#c084fc}
+.subtitle{color:#c4b5fd;margin:0 0 12px}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    max-width:440px;
+    margin:10px auto;
+}
+
+.tile{
+    min-height:125px;
+    border:1px solid rgba(192,132,252,0.35);
+    border-radius:18px;
+    background:rgba(23,19,43,0.42);
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    padding:15px 8px;
+}
+
+.tile:active{background:rgba(100,60,160,0.65)}
+.tile-icon{font-size:32px}
+.add-tile{border-style:dashed;background:rgba(20,30,65,0.40)}
+
+.card{
+    background:rgba(23,19,43,0.53);
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+    padding:20px 15px;
+    border-radius:18px;
+    margin:18px auto;
+    max-width:500px;
+    border:1px solid rgba(168,85,247,0.28);
+}
+
+input,textarea,select{
+    width:100%;
+    padding:13px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #7545b5;
+    background:rgba(13,11,25,0.85);
+    color:white;
+    font-size:15px;
+}
+
+textarea{min-height:100px;resize:vertical}
+
+button{
+    background:#873de0;
+    color:white;
+    border:0;
+    border-radius:10px;
+    padding:12px 18px;
+    margin:7px 4px;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.back{
+    background:rgba(49,93,189,0.85);
+    display:block;
+    margin:5px 0 18px;
+}
+
+.delete{background:#a83255}
+.edit{background:#315dbd}
+
+.note,.project,.custom-item,.entry{
+    background:rgba(36,32,60,0.58);
+    border-radius:12px;
+    padding:14px;
+    margin-top:13px;
+    text-align:left;
+    overflow-wrap:anywhere;
+    border:1px solid rgba(168,85,247,0.20);
+}
+
+.note p,.project p,.entry p{white-space:pre-wrap}
+
+.gallery{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    margin-top:20px;
+}
+
+.photo{
+    position:relative;
+    aspect-ratio:1;
+    background:rgba(36,32,60,0.65);
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.photo img{width:100%;height:100%;object-fit:cover}
+
+.photo button{
+    position:absolute;
+    top:3px;
+    right:3px;
+    padding:5px 8px;
+    margin:0;
+    background:#a83255;
+}
+
+#photoInput{display:none}
+.empty{color:#bbb;font-size:14px}
+.status{color:#8b9cff;font-size:13px}
+
+.screen{display:none;max-width:520px;margin:0 auto}
+.screen.active{display:block}
+.home{display:block}
+
+.small-text{color:#aaa;font-size:13px}
+
+.dexter-signature{
+    color:#c084fc;
+    font-size:23px;
+    font-weight:bold;
+    margin:170px auto 0;
+    text-shadow:0 0 10px rgba(168,85,247,0.85);
+    letter-spacing:0.5px;
+}
+
+.entry h3{color:#c084fc;margin-top:0}
+.entry p{line-height:1.5}
+
+.check-line{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:14px 0;
+    color:#ddd;
+    font-size:15px;
+}
+
+.check-line input{
+    appearance:none;
+    -webkit-appearance:none;
+    width:25px;
+    height:25px;
+    min-width:25px;
+    margin:0;
+    padding:0;
+    border:2px solid #a855f7;
+    border-radius:6px;
+    background:rgba(13,11,25,0.9);
+    cursor:pointer;
+}
+
+.check-line input:checked{
+    background:#873de0;
+    border-color:#c084fc;
+}
+
+.check-line input:checked::after{
+    content:"✓";
+    display:block;
+    color:white;
+    font-size:19px;
+    font-weight:bold;
+    text-align:center;
+    line-height:21px;
+}
+
+.entry-label{
+    color:#c4b5fd;
+    font-size:13px;
+    margin-top:12px;
+    display:block;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="homeScreen" class="screen active home">
+
+<h1>MY SPACE</h1>
+<p class="subtitle">Welcome to my world</p>
+
+<div class="dashboard">
+
+<div class="tile" onclick="openScreen('notesScreen')">
+<span class="tile-icon">📝</span>
+<span>My Notes</span>
+</div>
+
+<div class="tile" onclick="openScreen('galleryScreen')">
+<span class="tile-icon">🖼️</span>
+<span>My Gallery</span>
+</div>
+
+<div class="tile" onclick="openScreen('projectsScreen')">
+<span class="tile-icon">📁</span>
+<span>My Projects</span>
+</div>
+
+<div class="tile" onclick="openScreen('musicScreen')">
+<span class="tile-icon">🎧</span>
+<span>My Music</span>
+</div>
+
+<div class="tile" onclick="openScreen('moviesScreen')">
+<span class="tile-icon">🎬</span>
+<span>Movies & Series</span>
+</div>
+
+<div class="tile" onclick="openScreen('goalsScreen')">
+<span class="tile-icon">🎯</span>
+<span>My Goals</span>
+</div>
+
+<div class="tile add-tile" onclick="addCustomSection()">
+<span class="tile-icon">＋</span>
+<span>Add Section</span>
+</div>
+
+</div>
+
+<div class="dashboard" id="customTiles"></div>
+
+<div class="dexter-signature">
+𝑫𝒂𝒗𝒊𝒅 𝑳𝒐𝒗𝒆𝒔 𝕯𝖊𝖝𝖙𝖊𝖗
+</div>
+</div>
+
+
+<!-- NOTES -->
+<div id="notesScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2>My Notes</h2>
+<p>Write your thoughts here...</p>
+<textarea id="noteInput" placeholder="Write something..."></textarea>
+<button onclick="saveNote()">Save Note</button>
+<div id="notesList"></div>
+</div>
+</div>
+
+
+<!-- GALLERY -->
+<div id="galleryScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2 style="color:#60a5fa">My Gallery</h2>
+<p>My favorite memories</p>
+<input type="file" id="photoInput" accept="image/*" multiple>
+<button onclick="document.getElementById('photoInput').click()">+ Add Photos</button>
+<div class="gallery" id="gallery"></div>
+<p class="empty" id="emptyGallery">Your gallery is empty</p>
+</div>
+</div>
+
+
+<!-- PROJECTS -->
+<div id="projectsScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2>My Projects</h2>
+<p>Organize your ideas and projects</p>
+<input id="projectName" placeholder="Project name...">
+<textarea id="projectDesc" placeholder="Project description..."></textarea>
+<select id="projectStatus">
+<option value="Planning">Planning</option>
+<option value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+</select>
+<button onclick="saveProject()" id="projectButton">+ Add Project</button>
+<button onclick="cancelEdit()" id="cancelButton" style="display:none;background:#555">Cancel</button>
+<div id="projectsList"></div>
+</div>
+</div>
+
+
+<!-- MUSIC -->
+<div id="musicScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2>🎧 My Music</h2>
+<p>Add your favorite songs</p>
+
+<input id="musicName" placeholder="Song name...">
+<input id="musicArtist" placeholder="Artist name...">
+
+<label class="entry-label">⭐ My Rating</label>
+<input id="musicRating" placeholder="Write your rating...">
+
+<label class="entry-label">📝 My Notes</label>
+<textarea id="musicNotes" placeholder="Write your thoughts about this song..."></textarea>
+
+<button onclick="saveMusic()" id="musicButton">+ Add Song</button>
+<button onclick="cancelMusicEdit()" id="musicCancel" style="display:none;background:#555">Cancel</button>
+
+<div id="musicList"></div>
+</div>
+</div>
+
+
+<!-- MOVIES -->
+<div id="moviesScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2>🎬 Movies & Series</h2>
+<p>Keep track of what you watch</p>
+
+<input id="movieName" placeholder="Movie or series name...">
+
+<label class="check-line">
+<input type="checkbox" id="movieWatched">
+<span>اتفرجت عليه؟</span>
+</label>
+
+<label class="entry-label">⭐ My Rating</label>
+<input id="movieRating" placeholder="Write your rating...">
+
+<label class="entry-label">📝 My Notes</label>
+<textarea id="movieNotes" placeholder="Write your thoughts about it..."></textarea>
+
+<button onclick="saveMovie()" id="movieButton">+ Add Movie / Series</button>
+<button onclick="cancelMovieEdit()" id="movieCancel" style="display:none;background:#555">Cancel</button>
+
+<div id="moviesList"></div>
+</div>
+</div>
+
+
+<!-- GOALS -->
+<div id="goalsScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2>🎯 My Goals</h2>
+<p>Write your goals and follow your progress</p>
+
+<input id="goalName" placeholder="Goal name...">
+<textarea id="goalDesc" placeholder="Goal details..."></textarea>
+
+<label class="check-line">
+<input type="checkbox" id="goalDone">
+<span>حققته؟</span>
+</label>
+
+<button onclick="saveGoal()" id="goalButton">+ Add Goal</button>
+<button onclick="cancelGoalEdit()" id="goalCancel" style="display:none;background:#555">Cancel</button>
+
+<div id="goalsList"></div>
+</div>
+</div>
+
+
+<!-- CUSTOM SECTION -->
+<div id="customScreen" class="screen">
+<button class="back" onclick="goHome()">← Back to Home</button>
+<div class="card">
+<h2 id="customTitle">My Section</h2>
+<p>Write anything you want here.</p>
+<textarea id="customContent" placeholder="Write your ideas here..."></textarea>
+<button onclick="saveCustomContent()">Save</button>
+<button class="delete" onclick="deleteCustomSection()">Delete Section</button>
+<p class="small-text" id="customSaved"></p>
+</div>
+</div>
+
+
+<script>
+
+// NAVIGATION
+
+function openScreen(id){
+document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+window.scrollTo(0,0);
+}
+
+function goHome(){
+cancelEdit();
+cancelMusicEdit();
+cancelMovieEdit();
+cancelGoalEdit();
+openScreen("homeScreen");
+}
+
+
+// NOTES
+
+let notes=JSON.parse(localStorage.getItem("mySpaceNotes")||"[]");
+
+function saveNote(){
+const input=document.getElementById("noteInput");
+if(!input.value.trim())return alert("Write a note first!");
+notes.push(input.value.trim());
+localStorage.setItem("mySpaceNotes",JSON.stringify(notes));
+input.value="";
+showNotes();
+}
+
+function showNotes(){
+const list=document.getElementById("notesList");
+list.innerHTML="";
+notes.forEach((note,i)=>{
+const box=document.createElement("div");
+box.className="note";
+const p=document.createElement("p");
+p.textContent=note;
+const btn=document.createElement("button");
+btn.className="delete";
+btn.textContent="Delete";
+btn.onclick=()=>{
+notes.splice(i,1);
+localStorage.setItem("mySpaceNotes",JSON.stringify(notes));
+showNotes();
+};
+box.append(p,btn);
+list.appendChild(box);
+});
+}
+showNotes();
+
+
+// GALLERY
+
+let photos=JSON.parse(localStorage.getItem("mySpacePhotos")||"[]");
+
+function compressImage(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>{
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+const scale=Math.min(1,700/Math.max(img.width,img.height));
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+resolve(canvas.toDataURL("image/jpeg",0.7));
+};
+img.onerror=reject;
+img.src=reader.result;
+};
+reader.onerror=reject;
+reader.readAsDataURL(file);
+});
+}
+
+document.getElementById("photoInput").addEventListener("change",async function(){
+for(const file of this.files){
+if(!file.type.startsWith("image/"))continue;
+try{
+const image=await compressImage(file);
+photos.push(image);
+localStorage.setItem("mySpacePhotos",JSON.stringify(photos));
+}catch(e){
+alert("Storage is full. Try fewer photos.");
+break;
+}
+}
+this.value="";
+showPhotos();
+});
+
+function showPhotos(){
+const gallery=document.getElementById("gallery");
+gallery.innerHTML="";
+document.getElementById("emptyGallery").style.display=photos.length?"none":"block";
+photos.forEach((src,i)=>{
+const box=document.createElement("div");
+box.className="photo";
+const img=document.createElement("img");
+img.src=src;
+const btn=document.createElement("button");
+btn.textContent="X";
+btn.onclick=()=>{
+photos.splice(i,1);
+localStorage.setItem("mySpacePhotos",JSON.stringify(photos));
+showPhotos();
+};
+box.append(img,btn);
+gallery.appendChild(box);
+});
+}
+showPhotos();
+
+
+// PROJECTS
+
+let projects=JSON.parse(localStorage.getItem("mySpaceProjects")||"[]");
+let editingIndex=-1;
+
+function saveProject(){
+const name=document.getElementById("projectName").value.trim();
+const desc=document.getElementById("projectDesc").value.trim();
+const status=document.getElementById("projectStatus").value;
+if(!name)return alert("Enter a project name!");
+const project={name,desc,status};
+if(editingIndex===-1)projects.push(project);
+else projects[editingIndex]=project;
+localStorage.setItem("mySpaceProjects",JSON.stringify(projects));
+cancelEdit();
+showProjects();
+}
+
+function showProjects(){
+const list=document.getElementById("projectsList");
+list.innerHTML="";
+projects.forEach((project,i)=>{
+const box=document.createElement("div");
+box.className="project";
+const title=document.createElement("h3");
+title.textContent=project.name;
+title.style.color="#c084fc";
+const desc=document.createElement("p");
+desc.textContent=project.desc||"No description";
+const status=document.createElement("p");
+status.className="status";
+status.textContent="Status: "+project.status;
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Edit";
+edit.onclick=()=>editProject(i);
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=()=>{
+projects.splice(i,1);
+localStorage.setItem("mySpaceProjects",JSON.stringify(projects));
+showProjects();
+};
+box.append(title,desc,status,edit,del);
+list.appendChild(box);
+});
+}
+
+function editProject(i){
+const p=projects[i];
+editingIndex=i;
+document.getElementById("projectName").value=p.name;
+document.getElementById("projectDesc").value=p.desc;
+document.getElementById("projectStatus").value=p.status;
+document.getElementById("projectButton").textContent="Save Changes";
+document.getElementById("cancelButton").style.display="inline-block";
+document.getElementById("projectName").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelEdit(){
+editingIndex=-1;
+document.getElementById("projectName").value="";
+document.getElementById("projectDesc").value="";
+document.getElementById("projectStatus").value="Planning";
+document.getElementById("projectButton").textContent="+ Add Project";
+document.getElementById("cancelButton").style.display="none";
+}
+showProjects();
+
+
+// MUSIC
+
+let music=JSON.parse(localStorage.getItem("mySpaceMusic")||"[]");
+let musicEditing=-1;
+
+function saveMusic(){
+const name=document.getElementById("musicName").value.trim();
+const artist=document.getElementById("musicArtist").value.trim();
+const rating=document.getElementById("musicRating").value.trim();
+const notes=document.getElementById("musicNotes").value.trim();
+
+if(!name)return alert("Enter a song name!");
+
+const item={name,artist,rating,notes};
+
+if(musicEditing===-1)music.push(item);
+else music[musicEditing]=item;
+
+localStorage.setItem("mySpaceMusic",JSON.stringify(music));
+cancelMusicEdit();
+showMusic();
+}
+
+function showMusic(){
+const list=document.getElementById("musicList");
+list.innerHTML="";
+
+music.forEach((item,i)=>{
+const box=document.createElement("div");
+box.className="entry";
+
+const title=document.createElement("h3");
+title.textContent=item.name;
+
+const artist=document.createElement("p");
+artist.textContent="Artist: "+(item.artist||"Not specified");
+
+const rating=document.createElement("p");
+rating.textContent="⭐ My Rating: "+(item.rating||"Not rated");
+
+const notes=document.createElement("p");
+notes.textContent="📝 My Notes: "+(item.notes||"No notes");
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Edit";
+edit.onclick=()=>editMusic(i);
+
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=()=>{
+music.splice(i,1);
+localStorage.setItem("mySpaceMusic",JSON.stringify(music));
+showMusic();
+};
+
+box.append(title,artist,rating,notes,edit,del);
+list.appendChild(box);
+});
+}
+
+function editMusic(i){
+const item=music[i];
+musicEditing=i;
+document.getElementById("musicName").value=item.name;
+document.getElementById("musicArtist").value=item.artist||"";
+document.getElementById("musicRating").value=item.rating||"";
+document.getElementById("musicNotes").value=item.notes||"";
+document.getElementById("musicButton").textContent="Save Changes";
+document.getElementById("musicCancel").style.display="inline-block";
+document.getElementById("musicName").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelMusicEdit(){
+musicEditing=-1;
+document.getElementById("musicName").value="";
+document.getElementById("musicArtist").value="";
+document.getElementById("musicRating").value="";
+document.getElementById("musicNotes").value="";
+document.getElementById("musicButton").textContent="+ Add Song";
+document.getElementById("musicCancel").style.display="none";
+}
+showMusic();
+
+
+// MOVIES & SERIES
+
+let movies=JSON.parse(localStorage.getItem("mySpaceMovies")||"[]");
+let movieEditing=-1;
+
+function saveMovie(){
+const name=document.getElementById("movieName").value.trim();
+const watched=document.getElementById("movieWatched").checked;
+const rating=document.getElementById("movieRating").value.trim();
+const notes=document.getElementById("movieNotes").value.trim();
+
+if(!name)return alert("Enter a movie or series name!");
+
+const item={name,watched,rating,notes};
+
+if(movieEditing===-1)movies.push(item);
+else movies[movieEditing]=item;
+
+localStorage.setItem("mySpaceMovies",JSON.stringify(movies));
+cancelMovieEdit();
+showMovies();
+}
+
+function showMovies(){
+const list=document.getElementById("moviesList");
+list.innerHTML="";
+
+movies.forEach((item,i)=>{
+const box=document.createElement("div");
+box.className="entry";
+
+const title=document.createElement("h3");
+title.textContent=item.name;
+
+const watched=document.createElement("p");
+watched.textContent=item.watched?"✓ اتفرجت عليه":"لسه متفرجتش عليه";
+watched.style.color=item.watched?"#a78bfa":"#bbb";
+
+const rating=document.createElement("p");
+rating.textContent="⭐ My Rating: "+(item.rating||"Not rated");
+
+const notes=document.createElement("p");
+notes.textContent="📝 My Notes: "+(item.notes||"No notes");
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Edit";
+edit.onclick=()=>editMovie(i);
+
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=()=>{
+movies.splice(i,1);
+localStorage.setItem("mySpaceMovies",JSON.stringify(movies));
+showMovies();
+};
+
+box.append(title,watched,rating,notes,edit,del);
+list.appendChild(box);
+});
+}
+
+function editMovie(i){
+const item=movies[i];
+movieEditing=i;
+document.getElementById("movieName").value=item.name;
+document.getElementById("movieWatched").checked=!!item.watched;
+document.getElementById("movieRating").value=item.rating||"";
+document.getElementById("movieNotes").value=item.notes||"";
+document.getElementById("movieButton").textContent="Save Changes";
+document.getElementById("movieCancel").style.display="inline-block";
+document.getElementById("movieName").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelMovieEdit(){
+movieEditing=-1;
+document.getElementById("movieName").value="";
+document.getElementById("movieWatched").checked=false;
+document.getElementById("movieRating").value="";
+document.getElementById("movieNotes").value="";
+document.getElementById("movieButton").textContent="+ Add Movie / Series";
+document.getElementById("movieCancel").style.display="none";
+}
+showMovies();
+
+
+// GOALS
+
+let goals=JSON.parse(localStorage.getItem("mySpaceGoals")||"[]");
+let goalEditing=-1;
+
+function saveGoal(){
+const name=document.getElementById("goalName").value.trim();
+const desc=document.getElementById("goalDesc").value.trim();
+const done=document.getElementById("goalDone").checked;
+
+if(!name)return alert("Enter a goal name!");
+
+const item={name,desc,done};
+
+if(goalEditing===-1)goals.push(item);
+else goals[goalEditing]=item;
+
+localStorage.setItem("mySpaceGoals",JSON.stringify(goals));
+cancelGoalEdit();
+showGoals();
+}
+
+function showGoals(){
+const list=document.getElementById("goalsList");
+list.innerHTML="";
+
+goals.forEach((item,i)=>{
+const box=document.createElement("div");
+box.className="entry";
+
+const title=document.createElement("h3");
+title.textContent=item.name;
+
+const desc=document.createElement("p");
+desc.textContent=item.desc||"No details";
+
+const done=document.createElement("p");
+done.textContent=item.done?"✓ تم تحقيق الهدف":"لم يتم تحقيق الهدف بعد";
+done.style.color=item.done?"#a78bfa":"#bbb";
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Edit";
+edit.onclick=()=>editGoal(i);
+
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=()=>{
+goals.splice(i,1);
+localStorage.setItem("mySpaceGoals",JSON.stringify(goals));
+showGoals();
+};
+
+box.append(title,desc,done,edit,del);
+list.appendChild(box);
+});
+}
+
+function editGoal(i){
+const item=goals[i];
+goalEditing=i;
+document.getElementById("goalName").value=item.name;
+document.getElementById("goalDesc").value=item.desc||"";
+document.getElementById("goalDone").checked=!!item.done;
+document.getElementById("goalButton").textContent="Save Changes";
+document.getElementById("goalCancel").style.display="inline-block";
+document.getElementById("goalName").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelGoalEdit(){
+goalEditing=-1;
+document.getElementById("goalName").value="";
+document.getElementById("goalDesc").value="";
+document.getElementById("goalDone").checked=false;
+document.getElementById("goalButton").textContent="+ Add Goal";
+document.getElementById("goalCancel").style.display="none";
+}
+showGoals();
+
+
+// CUSTOM SECTIONS
+
+let customSections=JSON.parse(localStorage.getItem("mySpaceCustomSections")||"[]");
+let currentCustomId=null;
+
+function addCustomSection(){
+const name=prompt("Enter your new section name:");
+if(!name||!name.trim())return;
+
+const section={id:Date.now(),name:name.trim(),content:""};
+customSections.push(section);
+localStorage.setItem("mySpaceCustomSections",JSON.stringify(customSections));
+showCustomTiles();
+}
+
+function showCustomTiles(){
+const area=document.getElementById("customTiles");
+area.innerHTML="";
+customSections.forEach(section=>{
+const tile=document.createElement("div");
+tile.className="tile";
+
+const icon=document.createElement("span");
+icon.className="tile-icon";
+icon.textContent="📂";
+
+const title=document.createElement("span");
+title.textContent=section.name;
+
+tile.append(icon,title);
+tile.onclick=()=>openCustomSection(section.id);
+area.appendChild(tile);
+});
+}
+
+function openCustomSection(id){
+const section=customSections.find(item=>item.id===id);
+if(!section)return;
+currentCustomId=id;
+document.getElementById("customTitle").textContent=section.name;
+document.getElementById("customContent").value=section.content||"";
+document.getElementById("customSaved").textContent="";
+openScreen("customScreen");
+}
+
+function saveCustomContent(){
+const section=customSections.find(item=>item.id===currentCustomId);
+if(!section)return;
+section.content=document.getElementById("customContent").value;
+localStorage.setItem("mySpaceCustomSections",JSON.stringify(customSections));
+document.getElementById("customSaved").textContent="Saved successfully!";
+}
+
+function deleteCustomSection(){
+if(!confirm("Delete this section?"))return;
+customSections=customSections.filter(item=>item.id!==currentCustomId);
+localStorage.setItem("mySpaceCustomSections",JSON.stringify(customSections));
+currentCustomId=null;
+showCustomTiles();
+goHome();
+}
+
+showCustomTiles();
+
+</script>
+</body>
+</html>
